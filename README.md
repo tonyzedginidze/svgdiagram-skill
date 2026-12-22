@@ -1,6 +1,6 @@
 # SVG Diagram skill
 
-An agent skill that draws diagrams with [svgdiagram.ai](https://svgdiagram.ai). Your agent picks one of about 1,000 designed templates, fills it with your content, and saves a clean SVG file.
+An agent skill that draws diagrams with [SVG Diagram](https://svgdiagram.ai). Your agent picks from 1,073 free designed templates across 27 categories, fills it with your content, and saves a clean SVG file. Also available as a free visual browser editor at [svgdiagram.ai](https://svgdiagram.ai) and an offline open-source local CLI & stdio MCP server at [github.com/tonyzedginidze/svgdiagram](https://github.com/tonyzedginidze/svgdiagram).
 
 It is free. There is no account, no API key, and nothing to configure. Diagrams you make are yours to use, including commercially.
 
