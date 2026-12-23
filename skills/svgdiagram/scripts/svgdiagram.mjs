@@ -8,13 +8,13 @@ const TIMEOUT_MS = 60000;
 
 const USAGE = `Usage: node svgdiagram.mjs <command>
 
-  search [words] [--category <id>] [--offset <n>]
+  search [words] [--language <tag>] [--category <id>] [--offset <n>]
                                      Find designs, best match first. No arguments lists starter designs.
-  design <id>                        Content schema, writing guidance, options and example content of one design, as JSON.
+  design <id> [--language <tag>]     Content schema, writing guidance, options and example content of one design, as JSON.
   icons <word>                       Icon IDs for the icon fields of a design.
   render <id> --parameters <file.json|-> --out <file.svg>
-         [--title <text>] [--style clean|mono|color]
-         [--font inter|source-sans-3|archivo|barlow-condensed]
+         [--language en|zh-Hans|de|es|fr|pt-BR|ja] [--title <text>] [--style clean|mono|color] [--appearance light|dark]
+         [--background transparent|#RRGGBB] [--font inter|source-sans-3|archivo|barlow-condensed]
          [--palette "#6366f1,#10b981"] [--options '{"name":"value"}']
          [--caption <text> | --no-caption]
 
@@ -82,19 +82,20 @@ async function search({ positionals, values }) {
   const query = positionals.join(' ');
   const offset = Number(values.offset || 0);
   if (!Number.isInteger(offset) || offset < 0) throw new UsageError('--offset takes a whole number, such as 25.');
-  const { designs, total } = (await callTool('list_diagram_designs', { ...(query && { query }), ...(values.category && { category: values.category }), ...(offset && { offset }) })).structuredContent;
+  const { designs, total } = (await callTool('list_diagram_designs', { language: values.language, ...(query && { query }), ...(values.category && { category: values.category }), ...(offset && { offset }) })).structuredContent;
   if (!designs.length) {
     console.log(total ? `Only ${total} designs match; none are left at offset ${offset}.` : 'No designs match. Describe the shape of the content in other plain words, or list a category with --category.');
     return;
   }
-  const scope = query || values.category ? 'designs match' : 'starter designs';
+  const singular = total === 1;
+  const scope = query || values.category ? (singular ? 'design matches' : 'designs match') : (singular ? 'starter design' : 'starter designs');
   const shown = `${offset + 1} to ${offset + designs.length}`;
   console.log(total > designs.length ? `${total} ${scope}, best first; showing ${shown}.${offset + designs.length < total ? ` See more with --offset ${offset + designs.length}.` : ''}` : `${total} ${scope}.`);
-  for (const { id, categories, usageNote } of designs) console.log(`\n${id} [${categories.join(', ')}]\n  ${usageNote}`);
+  for (const { id, title, categories, usageNote } of designs) console.log(`\n${id} [${categories.join(', ')}]\n  ${values.language ? title + "\n  " : ""}${usageNote}`);
 }
 
-async function design({ positionals }) {
-  console.log(JSON.stringify((await callTool('get_diagram_design', { design: designId(positionals) })).structuredContent));
+async function design({ positionals, values }) {
+  console.log(JSON.stringify((await callTool('get_diagram_design', { design: designId(positionals), language: values.language })).structuredContent));
 }
 
 async function icons({ positionals }) {
@@ -118,9 +119,12 @@ async function render({ positionals, values }) {
   const caption = values['no-caption'] ? false : values.caption;
   const result = await callTool('render_diagram', {
     design: designId(positionals),
+    language: values.language,
     parameters,
     ...(values.title !== undefined && { title: values.title }),
     ...(values.style && { style: values.style }),
+    ...(values.appearance && { appearance: values.appearance }),
+    ...(values.background && { background: values.background }),
     ...(values.font && { font: values.font }),
     ...(values.palette && { palette: values.palette.split(',').map(color => color.trim()) }),
     ...(values.options && { options: parseJson(values.options, '--options') }),
@@ -134,19 +138,24 @@ async function render({ positionals, values }) {
   const { width, height, editUrl } = result.structuredContent;
   console.log(`Saved ${file} (${width} x ${height}, ${Buffer.byteLength(svg)} bytes)`);
   console.log(editUrl ? `Edit link, valid for 30 days: ${editUrl}` : 'No edit link was returned for this render.');
+  const note = result.content?.map(item => item.text).join(' ').match(/Note: (?:unknown icon\(s\)|unsupported characters)[\s\S]*$/);
+  if (note) console.error(note[0]);
 }
 
 const COMMANDS = {
-  search: { run: search, options: { category: { type: 'string' }, offset: { type: 'string' } } },
-  design: { run: design, options: {} },
+  search: { run: search, options: { language: { type: 'string' }, category: { type: 'string' }, offset: { type: 'string' } } },
+  design: { run: design, options: { language: { type: 'string' } } },
   icons: { run: icons, options: {} },
   render: {
     run: render,
     options: {
       parameters: { type: 'string' },
+      language: { type: 'string' },
       out: { type: 'string' },
       title: { type: 'string' },
       style: { type: 'string' },
+      appearance: { type: 'string' },
+      background: { type: 'string' },
       font: { type: 'string' },
       palette: { type: 'string' },
       options: { type: 'string' },

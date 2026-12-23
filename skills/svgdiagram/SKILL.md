@@ -50,7 +50,7 @@ Search by the shape of the content, not its topic. A request about "our hiring p
 - Results come best match first, 25 at a time. A few plain words work best ("pros and cons", "customer journey", "steps in a process"); add a word about the form (`vertical`, `cards`, `isometric`) to move those designs up.
 - `--category` limits the search to one category, or lists the whole category when given alone. `--offset 25` shows the next 25.
 - Each result carries a note saying what the design is for and what it is not for. Choose by that note.
-- With no arguments, `search` lists twenty dependable starter designs, one for each common kind of diagram. Use one when nothing more specific fits.
+- With no arguments, `search` lists twenty-five dependable starter designs covering every common kind of diagram. Use one when nothing more specific fits.
 - Match the form to where the diagram will live: plain layouts for documentation and READMEs, illustrative ones (3D, or a metaphor such as a mountain or a bridge) for slides and infographics.
 
 ## 2. Compare and choose
@@ -70,7 +70,8 @@ Write one JSON object that validates against `parameterSchema` and follows `guid
 - Use only the properties the schema defines, and include every required one.
 - Stay within every `maxLength`, `minItems` and `maxItems`. Shorten the wording to fit; when the content still does not fit, choose another design.
 - Use the user's facts. Do not invent numbers, dates, names or extra items to fill a slot.
-- Text must be Latin script (accented letters are fine). Write words in place of emoji, arrows and math symbols, and translate or transliterate Greek, Cyrillic, Arabic, CJK and Vietnamese text.
+- Preserve the requested language, proper names and punctuation. Labels can mix Latin text, Simplified Chinese and Japanese. Use icons for symbols and emoji. Report unsupported glyphs instead of silently changing the text.
+- Search in Chinese, Japanese, English, German, Spanish, French or Portuguese. Pass the same `--language` tag (`zh-Hans`, `ja`, `de`, `es`, `fr`, `pt-BR` or `en`) to `search`, `design` and `render`. This selects translated examples where available, built-in annotations and regional glyphs. Use `ja` for Japanese written entirely in kanji. Keep JSON keys, graph IDs and enum values unchanged.
 - For an icon field, use an exact ID from `node scripts/svgdiagram.mjs icons <word>` (one word, such as `database`). Never invent an icon ID. Use a brand logo only for that brand.
 
 ## 4. Render
@@ -79,16 +80,19 @@ Write one JSON object that validates against `parameterSchema` and follows `guid
 node scripts/svgdiagram.mjs render <id> --parameters content.json --out docs/architecture.svg
 ```
 
-Save the SVG where the user asked, otherwise beside the document that will use it, under a name that says what it shows. Keep the content JSON in a temporary file, or pipe it with `--parameters -`.
+Save the SVG where the user asked, otherwise beside the document that will use it, under a descriptive kebab-case name that says what it shows (for example `auth-request-flow.svg`, never generic names like `diagram_001.svg`). Keep the content JSON in a temporary file, or pipe it with `--parameters -`.
 
 | Flag | Effect |
 | --- | --- |
 | `--title "<text>"` | Sets the title, overriding a `title` in the content |
 | `--style <name>` | `clean` (default) is compact and outlined, `mono` is neutral for documentation, `color` gives each item a pastel color for presentations |
+| `--appearance <mode>` | `light` (default) or `dark` for dark-mode documentation, READMEs, and slides |
+| `--background <value>` | `transparent` or a `#RRGGBB` hex color; omit for the appearance's default canvas |
 | `--font <name>` | `inter` (default), `source-sans-3`, `archivo` or `barlow-condensed` |
 | `--palette "#6366f1,#10b981"` | One to eight hex colors, always quoted. The first is the main color; the rest color items in order |
 | `--options '{"cardShape":"square"}'` | Choices from `design.options`, by name |
-| `--caption "<text>"`, `--no-caption` | Replaces or removes the small "Made with svgdiagram.ai" line under the diagram |
+| `--language <tag>` | Use `en`, `zh-Hans`, `de`, `es`, `fr`, `pt-BR` or `ja` for the credit, glyphs and edit link. Supplied text stays in its original language. |
+| `--caption "<text>"`, `--no-caption` | Replaces or removes the small credit under the diagram |
 
 Set colors only with `--palette`; `--options` rejects colors. Pass styling flags only when the user asked for a look or the defaults clearly do not suit.
 

@@ -1,6 +1,8 @@
 # SVG Diagram skill
 
-An agent skill that draws diagrams with [SVG Diagram](https://svgdiagram.ai). Your agent picks from 1,073 free designed templates across 27 categories, fills it with your content, and saves a clean SVG file. Also available as a free visual browser editor at [svgdiagram.ai](https://svgdiagram.ai) and an offline open-source local CLI & stdio MCP server at [github.com/tonyzedginidze/svgdiagram](https://github.com/tonyzedginidze/svgdiagram).
+Your agent picks one of [SVG Diagram’s 1,073 templates](https://svgdiagram.ai/templates), fills it with your content and saves an SVG. Edit the result in your browser or use the [open-source CLI and MCP server](https://github.com/tonyzedginidze/svgdiagram) to draw locally.
+
+Browse examples in [简体中文](https://svgdiagram.ai/zh-hans/templates?examples=1) · [Deutsch](https://svgdiagram.ai/de/templates?examples=1) · [Español](https://svgdiagram.ai/es/templates?examples=1) · [Français](https://svgdiagram.ai/fr/templates?examples=1) · [Português do Brasil](https://svgdiagram.ai/pt-br/templates?examples=1) · [日本語](https://svgdiagram.ai/ja/templates?examples=1).
 
 It is free. There is no account, no API key, and nothing to configure. Diagrams you make are yours to use, including commercially.
 
@@ -10,12 +12,13 @@ It is free. There is no account, no API key, and nothing to configure. Diagrams 
 npx skills add tonyzedginidze/svgdiagram-skill
 ```
 
-This works with any agent the [skills CLI](https://skills.sh) supports, including Claude Code, Cursor, Codex and Windsurf. The agent needs Node.js 18 or later and network access.
+This works with any agent the [skills CLI](https://skills.sh) supports, including Claude Code, Cursor, Codex, Windsurf and Antigravity. The agent needs Node.js 18 or later and network access.
 
 ## Use
 
-Ask your agent for a diagram in your own words:
+Ask your agent for a diagram in your own words.
 
+- “画一张网店订单流程图，标出缺货和付款失败时的处理步骤。”
 - "Draw the architecture of this repository and save it next to the README."
 - "Turn these release notes into a timeline."
 - "Make an org chart of the team in `team.md`."
@@ -29,7 +32,7 @@ The agent can:
 - save the result as an `.svg` file in your project,
 - give you a link that opens the diagram on svgdiagram.ai, where you can edit it by hand for 30 days.
 
-Text is drawn in Latin script, and each template sets its own limits on the length and number of items.
+Labels can mix Latin text, Simplified Chinese and Japanese. Search in English, Chinese, Japanese, German, Spanish, French or Portuguese. Use `--language ja` for Japanese text written entirely in kanji. Each template sets its own limits on length and item counts.
 
 ## How it works
 
