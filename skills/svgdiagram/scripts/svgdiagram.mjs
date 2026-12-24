@@ -2,25 +2,15 @@
 import { mkdir, readFile, writeFile } from 'node:fs/promises';
 import { dirname, resolve } from 'node:path';
 import { parseArgs } from 'node:util';
+import { commandLine, diagnostic, normalizeLanguage, repairWarnings, usage } from './messages/index.mjs';
 
 const ENDPOINT = process.env.SVGDIAGRAM_MCP_URL || 'https://api.svgdiagram.ai/rest/v1/mcp';
 const TIMEOUT_MS = 60000;
 
-const USAGE = `Usage: node svgdiagram.mjs <command>
+const { t, command: name, rest } = commandLine(process.argv.slice(2));
+const USAGE = usage(t, { endpoint: ENDPOINT });
 
-  search [words] [--language <tag>] [--category <id>] [--offset <n>]
-                                     Find designs, best match first. No arguments lists starter designs.
-  design <id> [--language <tag>]     Content schema, writing guidance, options and example content of one design, as JSON.
-  icons <word>                       Icon IDs for the icon fields of a design.
-  render <id> --parameters <file.json|-> --out <file.svg>
-         [--language en|zh-Hans|de|es|fr|pt-BR|ja] [--title <text>] [--style clean|mono|color] [--appearance light|dark]
-         [--background transparent|#RRGGBB] [--font inter|source-sans-3|archivo|barlow-condensed]
-         [--palette "#6366f1,#10b981"] [--options '{"name":"value"}']
-         [--caption <text> | --no-caption]
-
-Endpoint: ${ENDPOINT} (set SVGDIAGRAM_MCP_URL to change it)`;
-
-class UsageError extends Error {}
+class UsageError extends Error { name = 'UsageError'; }
 
 function readReply(body, contentType) {
   const payloads = contentType.includes('text/event-stream')
@@ -50,17 +40,23 @@ async function callTool(name, toolArguments) {
     });
     body = await response.text();
   } catch (error) {
-    throw new Error(`Could not reach ${ENDPOINT}: ${error.cause?.message || error.message}`);
+    throw new Error(t('unreachable', { url: ENDPOINT, detail: error.cause?.message || error.message }));
   }
   const reply = readReply(body, response.headers.get('content-type') || '');
-  if (reply?.error) throw new Error(reply.error.message || reply.error);
-  if (!response.ok || !reply) throw new Error(`Unexpected HTTP ${response.status} response from ${ENDPOINT}`);
-  if (reply.result.isError) throw new Error(reply.result.content.map(item => item.text).filter(Boolean).join('\n'));
+  if (reply?.error) {
+    const detail = reply.error.message || String(reply.error);
+    throw new Error(t.language === 'en' ? detail : t('problem', { detail }));
+  }
+  if (!response.ok || !reply) throw new Error(t('unexpected', { url: ENDPOINT, status: response.status }));
+  if (reply.result.isError) {
+    const detail = reply.result.content.map(item => item.text).filter(Boolean).join('\n');
+    throw new Error(t.language === 'en' ? detail : t('problem', { detail }));
+  }
   return reply.result;
 }
 
 function designId(positionals) {
-  if (positionals.length !== 1) throw new UsageError('Give exactly one design ID.');
+  if (positionals.length !== 1) throw new UsageError(t('oneId'));
   return positionals[0];
 }
 
@@ -68,7 +64,7 @@ function parseJson(text, source) {
   try {
     return JSON.parse(text);
   } catch (error) {
-    throw new UsageError(`${source} is not valid JSON: ${error.message}`);
+    throw new UsageError(t('badJson', { source, detail: error.message }));
   }
 }
 
@@ -81,16 +77,14 @@ async function readStdin() {
 async function search({ positionals, values }) {
   const query = positionals.join(' ');
   const offset = Number(values.offset || 0);
-  if (!Number.isInteger(offset) || offset < 0) throw new UsageError('--offset takes a whole number, such as 25.');
+  if (!Number.isInteger(offset) || offset < 0) throw new UsageError(t('offset'));
   const { designs, total } = (await callTool('list_diagram_designs', { language: values.language, ...(query && { query }), ...(values.category && { category: values.category }), ...(offset && { offset }) })).structuredContent;
   if (!designs.length) {
-    console.log(total ? `Only ${total} designs match; none are left at offset ${offset}.` : 'No designs match. Describe the shape of the content in other plain words, or list a category with --category.');
+    console.log(total ? t('remaining', { total, offset }) : t('empty'));
     return;
   }
-  const singular = total === 1;
-  const scope = query || values.category ? (singular ? 'design matches' : 'designs match') : (singular ? 'starter design' : 'starter designs');
-  const shown = `${offset + 1} to ${offset + designs.length}`;
-  console.log(total > designs.length ? `${total} ${scope}, best first; showing ${shown}.${offset + designs.length < total ? ` See more with --offset ${offset + designs.length}.` : ''}` : `${total} ${scope}.`);
+  const end = offset + designs.length;
+  console.log(`${offset + 1}–${end} / ${total}${end < total ? `  →  --offset ${end}` : ''}`);
   for (const { id, title, categories, usageNote } of designs) console.log(`\n${id} [${categories.join(', ')}]\n  ${values.language ? title + "\n  " : ""}${usageNote}`);
 }
 
@@ -99,23 +93,23 @@ async function design({ positionals, values }) {
 }
 
 async function icons({ positionals }) {
-  if (!positionals.length) throw new UsageError('Give a word to search icons for.');
+  if (!positionals.length) throw new UsageError(t('iconQuery'));
   const query = positionals.join(' ');
   const found = (await callTool('find_diagram_icons', { query })).structuredContent;
   if (!found.icons.length) {
-    console.log(`No icons match "${query}". Try one plainer word.`);
+    console.log(t('noIcons', { query }));
     return;
   }
   for (const { id } of found.icons) console.log(id);
-  for (const { id, title, use } of found.sets) console.log(`\n${id}: ${title}, for ${use}`);
+  for (const { id, title, use } of found.sets) console.log(`\n${id}: ${title} · ${t.language === 'en' ? use : t(id)}`);
 }
 
 async function render({ positionals, values }) {
-  if (!values.parameters) throw new UsageError('render needs --parameters <file.json|->.');
-  if (!values.out) throw new UsageError('render needs --out <file.svg>.');
-  if (values.caption !== undefined && values['no-caption']) throw new UsageError('Use --caption or --no-caption, not both.');
+  if (!values.parameters) throw new UsageError(t('params'));
+  if (!values.out) throw new UsageError(t('out').replace('|->', '>'));
+  if (values.caption !== undefined && values['no-caption']) throw new UsageError(t('noCaption'));
   const fromStdin = values.parameters === '-';
-  const parameters = parseJson(fromStdin ? await readStdin() : await readFile(values.parameters, 'utf8'), fromStdin ? 'Standard input' : values.parameters);
+  const parameters = parseJson(fromStdin ? await readStdin() : await readFile(values.parameters, 'utf8'), fromStdin ? t('input') : values.parameters);
   const caption = values['no-caption'] ? false : values.caption;
   const result = await callTool('render_diagram', {
     design: designId(positionals),
@@ -131,21 +125,21 @@ async function render({ positionals, values }) {
     ...(caption !== undefined && { caption }),
   });
   const svg = result._meta?.svg;
-  if (!svg) throw new Error('The server rendered the diagram but returned no SVG.');
+  if (!svg) throw new Error(t('noSvg'));
   const file = resolve(values.out);
   await mkdir(dirname(file), { recursive: true });
   await writeFile(file, svg);
   const { width, height, editUrl } = result.structuredContent;
-  console.log(`Saved ${file} (${width} x ${height}, ${Buffer.byteLength(svg)} bytes)`);
-  console.log(editUrl ? `Edit link, valid for 30 days: ${editUrl}` : 'No edit link was returned for this render.');
-  const note = result.content?.map(item => item.text).join(' ').match(/Note: (?:unknown icon\(s\)|unsupported characters)[\s\S]*$/);
-  if (note) console.error(note[0]);
+  console.log(t('saved', { file, width, height, bytes: Buffer.byteLength(svg) }));
+  console.log(editUrl ? t('edit', { url: editUrl }) : t('noEdit'));
+  const warnings = repairWarnings(t, result._meta.repairFields || []);
+  if (warnings) console.error(warnings);
 }
 
 const COMMANDS = {
   search: { run: search, options: { language: { type: 'string' }, category: { type: 'string' }, offset: { type: 'string' } } },
   design: { run: design, options: { language: { type: 'string' } } },
-  icons: { run: icons, options: {} },
+  icons: { run: icons, options: { language: { type: 'string' } } },
   render: {
     run: render,
     options: {
@@ -165,17 +159,22 @@ const COMMANDS = {
   },
 };
 
-const [name, ...rest] = process.argv.slice(2);
 if (!name || ['help', '--help', '-h'].includes(name)) {
   console.log(USAGE);
 } else {
   try {
-    const command = COMMANDS[name];
-    if (!command) throw new UsageError(`Unknown command ${name}.`);
-    await command.run(parseArgs({ args: rest, options: command.options, allowPositionals: true }));
+    const command = Object.hasOwn(COMMANDS, name) && COMMANDS[name];
+    if (!command) throw new UsageError(t('unknown', { command: name }));
+    const parsed = parseArgs({ args: rest, options: { ...command.options, help: { type: 'boolean', short: 'h' } }, allowPositionals: true });
+    if (parsed.values.help) console.log(USAGE);
+    else {
+      normalizeLanguage(parsed.values);
+      await command.run(parsed);
+    }
   } catch (error) {
     const isUsageError = error instanceof UsageError || String(error.code).startsWith('ERR_PARSE_ARGS');
-    console.error(isUsageError ? `${error.message}\n\n${USAGE}` : error.message);
+    const message = error.code || isUsageError ? diagnostic(t, error) : error.message;
+    console.error(isUsageError ? `${message}\n\n${USAGE}` : message);
     process.exitCode = isUsageError ? 2 : 1;
   }
 }

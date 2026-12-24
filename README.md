@@ -1,10 +1,10 @@
 # SVG Diagram skill
 
-Your agent picks one of [SVG Diagram’s 1,073 templates](https://svgdiagram.ai/templates), fills it with your content and saves an SVG. Edit the result in your browser or use the [open-source CLI and MCP server](https://github.com/tonyzedginidze/svgdiagram) to draw locally.
+English · [简体中文](docs/zh-Hans.md) · [Deutsch](docs/de.md) · [Español](docs/es.md) · [Français](docs/fr.md) · [Português (Brasil)](docs/pt-BR.md) · [日本語](docs/ja.md)
 
-Browse examples in [简体中文](https://svgdiagram.ai/zh-hans/templates?examples=1) · [Deutsch](https://svgdiagram.ai/de/templates?examples=1) · [Español](https://svgdiagram.ai/es/templates?examples=1) · [Français](https://svgdiagram.ai/fr/templates?examples=1) · [Português do Brasil](https://svgdiagram.ai/pt-br/templates?examples=1) · [日本語](https://svgdiagram.ai/ja/templates?examples=1).
+Ask your agent for a diagram. It picks one of [1,073 templates](https://svgdiagram.ai/templates), fills it with your content and saves an SVG. If the service saves an editable copy, anyone with the link can edit it in the browser for 30 days. The skill is free to use, including commercially, with no account or API key.
 
-It is free. There is no account, no API key, and nothing to configure. Diagrams you make are yours to use, including commercially.
+[![SWOT analysis of Brightside, a meal-kit startup](https://svgdiagram.ai/rest/v1/designs/swot-quadrant-letter-badges-bullets/preview.png)](https://svgdiagram.ai/edit/swot-quadrant-letter-badges-bullets)
 
 ## Install
 
@@ -12,50 +12,43 @@ It is free. There is no account, no API key, and nothing to configure. Diagrams 
 npx skills add tonyzedginidze/svgdiagram-skill
 ```
 
-This works with any agent the [skills CLI](https://skills.sh) supports, including Claude Code, Cursor, Codex, Windsurf and Antigravity. The agent needs Node.js 18 or later and network access.
+The [skills CLI](https://skills.sh) supports Claude Code, Cursor, Codex, Windsurf, Antigravity and other agents. The skill needs Node.js 18.3 or later and network access.
 
-## Use
+## Ask for a diagram
 
-Ask your agent for a diagram in your own words.
+- Draw the online ordering process, including what happens if a payment fails or an item is out of stock.
+- Draw the architecture of this repository and save it next to the README.
+- Turn these release notes into a timeline.
+- Use `team.md` to make an org chart.
+- Compare our three pricing plans in a table.
 
-- “画一张网店订单流程图，标出缺货和付款失败时的处理步骤。”
-- "Draw the architecture of this repository and save it next to the README."
-- "Turn these release notes into a timeline."
-- "Make an org chart of the team in `team.md`."
-- "Compare our three pricing plans in a table."
+Your agent can search for a flowchart, roadmap, chart, funnel, cycle or mind map, inspect a template’s fields and choose colors, fonts and other options. Each template has its own limits for text length and item counts.
 
-The agent can:
+## Try a complete example
 
-- search the library for flowcharts, timelines, roadmaps, org charts, architecture diagrams, comparisons, charts, funnels, cycles, mind maps and more,
-- read the template it chose and write your content into it,
-- set the style, font, colors and the template's own options,
-- save the result as an `.svg` file in your project,
-- give you a link that opens the diagram on svgdiagram.ai, where you can edit it by hand for 30 days.
-
-Labels can mix Latin text, Simplified Chinese and Japanese. Search in English, Chinese, Japanese, German, Spanish, French or Portuguese. Use `--language ja` for Japanese text written entirely in kanji. Each template sets its own limits on length and item counts.
-
-## How it works
-
-The skill is one instruction file and one dependency-free Node script in [`skills/svgdiagram`](skills/svgdiagram). The script sends your diagram's content to the svgdiagram.ai rendering service over HTTPS and writes the SVG it returns. No model runs on the server: your agent does the thinking.
-
-You can run the script yourself:
+From a fresh checkout of this repository, run these commands to create `design.json`, `content.json` and `swot.svg`. Change the text in `content.json` and repeat the last command to draw your own analysis.
 
 ```bash
-node skills/svgdiagram/scripts/svgdiagram.mjs search release timeline
-node skills/svgdiagram/scripts/svgdiagram.mjs design <id>
-node skills/svgdiagram/scripts/svgdiagram.mjs render <id> --parameters content.json --out diagram.svg
+node skills/svgdiagram/scripts/svgdiagram.mjs search SWOT --language en
+node skills/svgdiagram/scripts/svgdiagram.mjs design swot-quadrant-letter-badges-bullets --language en > design.json
+node -e "require('node:fs').writeFileSync('content.json', JSON.stringify(require('./design.json').example, null, 2))"
+node skills/svgdiagram/scripts/svgdiagram.mjs render swot-quadrant-letter-badges-bullets --language en --parameters content.json --out swot.svg
 ```
 
-Set `SVGDIAGRAM_MCP_URL` to send requests to another endpoint.
+Use the same `--language` value for search, template details and rendering. Choose `en`, `zh-Hans`, `de`, `es`, `fr`, `pt-BR` or `ja`. This selects examples, fixed labels and typography. Your own text stays as written. For Japanese written entirely in kanji, choose `ja`.
 
-## Prefer MCP?
+In `design.json`, `example` contains editable sample data in the requested language. The `guidance` field contains writing instructions in English for the agent. Edit the values copied to `content.json`, keeping the field names and allowed values defined by `parameterSchema`.
 
-The same library is available as a hosted MCP server, with no account:
+## Where your data goes
 
-```
+Your agent prepares the data. The [bundled Node.js script](skills/svgdiagram) sends diagram content over HTTPS to the hosted MCP server at `api.svgdiagram.ai`. It uses no third-party dependencies and saves the returned SVG locally, even when the server omits the optional edit link (`editUrl`). Set `SVGDIAGRAM_MCP_URL` to select another endpoint. To render without sending data to svgdiagram.ai, use the separate [local CLI, agent skill or stdio MCP server](https://github.com/tonyzedginidze/svgdiagram).
+
+## Hosted MCP server
+
+Connect your agent directly to the same library without an account.
+
+```text
 https://api.svgdiagram.ai/rest/v1/mcp
 ```
 
-## License
-
-The skill's code is released under the [MIT License](LICENSE).
+The skill’s code is available under the [MIT License](LICENSE).
