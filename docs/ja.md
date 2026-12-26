@@ -1,6 +1,6 @@
 # SVG Diagram スキル
 
-[English](../README.md) · [简体中文](./zh-Hans.md) · [Deutsch](./de.md) · [Español](./es.md) · [Français](./fr.md) · [Português (Brasil)](./pt-BR.md) · 日本語
+[English](../README.md) · [简体中文](./zh-Hans.md) · [Deutsch](./de.md) · [Español](./es.md) · [Français](./fr.md) · [Português (Brasil)](./pt-BR.md) · **日本語** · [Bahasa Indonesia](./id.md) · [繁體中文](./zh-Hant.md) · [Tiếng Việt](./vi.md) · [한국어](./ko.md) · [Italiano](./it.md) · [Nederlands](./nl.md) · [Türkçe](./tr.md) · [Polski](./pl.md)
 
 作りたい図を AI エージェントに伝えると、[1,073 種類のテンプレート](https://svgdiagram.ai/ja/templates)から適切なものを選び、内容を入力して SVG ファイルに保存します。編集用のコピーを保存できた場合は、リンクを知っている人なら誰でもブラウザーで 30 日間編集できます。アカウントや API キーは不要で、商用でも無料で利用できます。
 
@@ -35,7 +35,7 @@ node -e "require('node:fs').writeFileSync('content.json', JSON.stringify(require
 node skills/svgdiagram/scripts/svgdiagram.mjs render swot-quadrant-letter-badges-bullets --language ja --parameters content.json --out swot.svg
 ```
 
-検索、テンプレートの詳細取得、描画では `--language` に同じ値を指定します。指定できるのは `ja`、`en`、`zh-Hans`、`de`、`es`、`fr`、`pt-BR` です。言語によってサンプルの内容、固定ラベル、文字の字体が変わります。入力した文章はそのまま使われます。漢字だけの日本語を描画する場合は `ja` を指定してください。
+検索、テンプレートの詳細取得、描画では `--language` に同じ値を指定します。指定できるのは `en`、`zh-Hans`、`de`、`es`、`fr`、`pt-BR`、`ja`、`id`、`zh-Hant`、`vi`、`ko`、`it`、`nl`、`tr`、`pl` です。言語によってサンプルの内容、固定ラベル、文字の字体が変わります。入力した文章はそのまま使われます。複数の言語で使う漢字の字形は、簡体字中国語なら `zh-Hans`、繁体字中国語なら `zh-Hant`、日本語なら `ja`、韓国語なら `ko` を指定して選びます。言語を省略すると、かながあれば日本語、ハングルがあれば韓国語、注音符号があれば繁体字中国語、漢字のみなら簡体字中国語として描画します。
 
 `design.json` の `example` には指定言語の編集可能なサンプルが、`guidance` にはエージェント向けの英語の執筆指針が入ります。`content.json` にコピーした内容を編集するときは、`parameterSchema` で定義された項目名と、指定できる値を確認してください。
 

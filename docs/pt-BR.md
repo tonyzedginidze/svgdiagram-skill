@@ -1,6 +1,6 @@
 # SVG Diagram para seu agente de IA
 
-[English](../README.md) · [简体中文](./zh-Hans.md) · [Deutsch](./de.md) · [Español](./es.md) · [Français](./fr.md) · Português (Brasil) · [日本語](./ja.md)
+[English](../README.md) · [简体中文](./zh-Hans.md) · [Deutsch](./de.md) · [Español](./es.md) · [Français](./fr.md) · **Português (Brasil)** · [日本語](./ja.md) · [Bahasa Indonesia](./id.md) · [繁體中文](./zh-Hant.md) · [Tiếng Việt](./vi.md) · [한국어](./ko.md) · [Italiano](./it.md) · [Nederlands](./nl.md) · [Türkçe](./tr.md) · [Polski](./pl.md)
 
 Descreva o diagrama que você precisa. Seu agente escolhe um dos [1.073 modelos](https://svgdiagram.ai/pt-br/templates), preenche os campos com seu conteúdo e salva o resultado em SVG. Se o serviço salvar uma cópia editável, qualquer pessoa com o link poderá alterá-la no navegador por 30 dias. O uso é gratuito, inclusive para fins comerciais. Você não precisa de conta nem de chave de API.
 
@@ -35,7 +35,7 @@ node -e "require('node:fs').writeFileSync('content.json', JSON.stringify(require
 node skills/svgdiagram/scripts/svgdiagram.mjs render swot-quadrant-letter-badges-bullets --language pt-BR --parameters content.json --out swot.svg
 ```
 
-Use o mesmo valor de `--language` na busca, na consulta ao modelo e na renderização. Escolha entre `pt-BR`, `en`, `zh-Hans`, `de`, `es`, `fr` e `ja`. O idioma define os exemplos, os rótulos fixos e a tipografia. O texto que você digitar será mantido. Se o texto em japonês tiver apenas kanji, escolha `ja`.
+Use o mesmo valor de `--language` na busca, na consulta ao modelo e na renderização. Escolha entre `en`, `zh-Hans`, `de`, `es`, `fr`, `pt-BR`, `ja`, `id`, `zh-Hant`, `vi`, `ko`, `it`, `nl`, `tr` e `pl`. O idioma define os exemplos, os rótulos fixos e a tipografia. O texto que você digitar será mantido. Para caracteres Han usados em vários idiomas, informe `zh-Hans` para chinês simplificado, `zh-Hant` para chinês tradicional, `ja` para japonês ou `ko` para coreano. Sem essa indicação, o mecanismo identifica o japonês pela presença de kana, o coreano pelo hangul e o chinês tradicional pelo bopomofo. Se houver apenas caracteres Han, usa as formas do chinês simplificado.
 
 Em `design.json`, o campo `example` contém dados de exemplo editáveis no idioma solicitado. O campo `guidance` traz instruções de redação em inglês para o agente. Ao editar os dados copiados para `content.json`, respeite os nomes dos campos e os valores aceitos por `parameterSchema`.
 

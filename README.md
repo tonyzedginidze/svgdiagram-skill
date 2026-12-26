@@ -1,6 +1,6 @@
 # SVG Diagram skill
 
-English · [简体中文](docs/zh-Hans.md) · [Deutsch](docs/de.md) · [Español](docs/es.md) · [Français](docs/fr.md) · [Português (Brasil)](docs/pt-BR.md) · [日本語](docs/ja.md)
+**English** · [简体中文](docs/zh-Hans.md) · [Deutsch](docs/de.md) · [Español](docs/es.md) · [Français](docs/fr.md) · [Português (Brasil)](docs/pt-BR.md) · [日本語](docs/ja.md) · [Bahasa Indonesia](docs/id.md) · [繁體中文](docs/zh-Hant.md) · [Tiếng Việt](docs/vi.md) · [한국어](docs/ko.md) · [Italiano](docs/it.md) · [Nederlands](docs/nl.md) · [Türkçe](docs/tr.md) · [Polski](docs/pl.md)
 
 Ask your agent for a diagram. It picks one of [1,073 templates](https://svgdiagram.ai/templates), fills it with your content and saves an SVG. If the service saves an editable copy, anyone with the link can edit it in the browser for 30 days. The skill is free to use, including commercially, with no account or API key.
 
@@ -35,7 +35,7 @@ node -e "require('node:fs').writeFileSync('content.json', JSON.stringify(require
 node skills/svgdiagram/scripts/svgdiagram.mjs render swot-quadrant-letter-badges-bullets --language en --parameters content.json --out swot.svg
 ```
 
-Use the same `--language` value for search, template details and rendering. Choose `en`, `zh-Hans`, `de`, `es`, `fr`, `pt-BR` or `ja`. This selects examples, fixed labels and typography. Your own text stays as written. For Japanese written entirely in kanji, choose `ja`.
+Use the same `--language` value for search, template details and rendering. Choose `en`, `zh-Hans`, `de`, `es`, `fr`, `pt-BR`, `ja`, `id`, `zh-Hant`, `vi`, `ko`, `it`, `nl`, `tr` or `pl`. This selects examples, fixed labels and typography. Your own text stays as written. For shared Han characters, choose `zh-Hans` for Simplified Chinese, `zh-Hant` for Traditional Chinese, `ja` for Japanese or `ko` for Korean. With no language tag, kana indicate Japanese, Hangul indicates Korean and Bopomofo indicates Traditional Chinese. Han alone defaults to Simplified Chinese.
 
 In `design.json`, `example` contains editable sample data in the requested language. The `guidance` field contains writing instructions in English for the agent. Edit the values copied to `content.json`, keeping the field names and allowed values defined by `parameterSchema`.
 

@@ -70,8 +70,8 @@ Write one JSON object that validates against `parameterSchema` and follows `guid
 - Use only the properties the schema defines, and include every required one.
 - Stay within every `maxLength`, `minItems` and `maxItems`. Shorten the wording to fit; when the content still does not fit, choose another design.
 - Use the user's facts. Do not invent numbers, dates, names or extra items to fill a slot.
-- Preserve the requested language, proper names and punctuation. Labels can mix Latin text, Simplified Chinese and Japanese. Use icons for symbols and emoji. Report unsupported glyphs instead of silently changing the text.
-- Search in Chinese, Japanese, English, German, Spanish, French or Portuguese. Pass the same `--language` tag (`zh-Hans`, `ja`, `de`, `es`, `fr`, `pt-BR` or `en`) to `search`, `design` and `render`. This selects translated titles, usage notes and examples across the entire catalog, built-in annotations and regional glyphs. Use `ja` for Japanese written entirely in kanji. Keep JSON keys, graph IDs and enum values unchanged.
+- Preserve the requested language, proper names and punctuation. Labels can mix Latin text, Simplified and Traditional Chinese, Japanese and Korean. Use icons for symbols and emoji. Report unsupported glyphs instead of silently changing the text.
+- Pass the same `--language` tag (`en`, `zh-Hans`, `de`, `es`, `fr`, `pt-BR`, `ja`, `id`, `zh-Hant`, `vi`, `ko`, `it`, `nl`, `tr` or `pl`) to `search`, `design` and `render`. This selects translated titles, usage notes and examples across the entire catalog, built-in annotations and regional glyphs. For shared Han characters, choose `zh-Hans` for Simplified Chinese, `zh-Hant` for Traditional Chinese, `ja` for Japanese or `ko` for Korean. With no language tag, kana indicate Japanese, Hangul indicates Korean and Bopomofo indicates Traditional Chinese. Han alone defaults to Simplified Chinese. Keep JSON keys, graph IDs and enum values unchanged.
 - For an icon field, use an exact ID from `node scripts/svgdiagram.mjs icons <word>` (one word, such as `database`). Never invent an icon ID. Use a brand logo only for that brand.
 
 ## 4. Render
@@ -91,7 +91,7 @@ Save the SVG where the user asked, otherwise beside the document that will use i
 | `--font <name>` | `inter` (default), `source-sans-3`, `archivo` or `barlow-condensed` |
 | `--palette "#6366f1,#10b981"` | One to eight hex colors, always quoted. The first is the main color; the rest color items in order |
 | `--options '{"cardShape":"square"}'` | Choices from `design.options`, by name |
-| `--language <tag>` | Use `en`, `zh-Hans`, `de`, `es`, `fr`, `pt-BR` or `ja` for the credit, glyphs and any edit link the server returns. Supplied text stays in its original language. |
+| `--language <tag>` | Use the same language tag as in `search` and `design` for the credit, glyphs and any edit link the server returns. Supplied text stays in its original language. |
 | `--caption "<text>"`, `--no-caption` | Replaces or removes the small credit under the diagram |
 
 Set colors only with `--palette`; `--options` rejects colors. Pass styling flags only when the user asked for a look or the defaults clearly do not suit.

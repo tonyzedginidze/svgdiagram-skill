@@ -1,6 +1,6 @@
 # SVG Diagram 绘图技能
 
-[English](../README.md) · 简体中文 · [Deutsch](./de.md) · [Español](./es.md) · [Français](./fr.md) · [Português (Brasil)](./pt-BR.md) · [日本語](./ja.md)
+[English](../README.md) · **简体中文** · [Deutsch](./de.md) · [Español](./es.md) · [Français](./fr.md) · [Português (Brasil)](./pt-BR.md) · [日本語](./ja.md) · [Bahasa Indonesia](./id.md) · [繁體中文](./zh-Hant.md) · [Tiếng Việt](./vi.md) · [한국어](./ko.md) · [Italiano](./it.md) · [Nederlands](./nl.md) · [Türkçe](./tr.md) · [Polski](./pl.md)
 
 告诉 AI 助手你想画什么图。它会从 [1,073 个模板](https://svgdiagram.ai/zh-hans/templates)中挑选合适的版式，填入你的内容，保存为 SVG 文件。如果服务成功保存了可编辑副本，任何拥有链接的人都能在 30 天内通过浏览器编辑该副本。无需注册或提供 API 密钥，绘图和商用均免费。
 
@@ -35,7 +35,7 @@ node -e "require('node:fs').writeFileSync('content.json', JSON.stringify(require
 node skills/svgdiagram/scripts/svgdiagram.mjs render swot-quadrant-letter-badges-bullets --language zh-Hans --parameters content.json --out swot.svg
 ```
 
-搜索、查看模板和绘图时，请使用相同的 `--language` 参数。支持 `zh-Hans`、`en`、`de`、`es`、`fr`、`pt-BR` 和 `ja`。语言设置决定示例内容、图中固定标签和字形。你输入的文字会原样保留。日文内容如果只包含汉字，请指定 `ja` 以使用日文字形。
+搜索、查看模板和绘图时，请使用相同的 `--language` 参数。支持 `en`、`zh-Hans`、`de`、`es`、`fr`、`pt-BR`、`ja`、`id`、`zh-Hant`、`vi`、`ko`、`it`、`nl`、`tr`、`pl`。语言设置决定示例内容、图中固定标签和字形。你输入的文字会原样保留。遇到多种语言共用的汉字时，请用 `zh-Hans` 指定简体中文，`zh-Hant` 指定繁体中文，`ja` 指定日语，`ko` 指定韩语。省略语言时，引擎根据假名识别日语，根据谚文识别韩语，根据注音符号识别繁体中文。只有汉字时默认使用简体中文字形。
 
 `design.json` 中的 `example` 是所选语言的可编辑示例，`guidance` 是写给助手的英文撰写说明。修改复制到 `content.json` 的内容时，请保留 `parameterSchema` 中定义的字段名，并使用允许的值。
 

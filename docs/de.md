@@ -1,6 +1,6 @@
 # SVG Diagram für deinen KI-Agenten
 
-[English](../README.md) · [简体中文](./zh-Hans.md) · Deutsch · [Español](./es.md) · [Français](./fr.md) · [Português (Brasil)](./pt-BR.md) · [日本語](./ja.md)
+[English](../README.md) · [简体中文](./zh-Hans.md) · **Deutsch** · [Español](./es.md) · [Français](./fr.md) · [Português (Brasil)](./pt-BR.md) · [日本語](./ja.md) · [Bahasa Indonesia](./id.md) · [繁體中文](./zh-Hant.md) · [Tiếng Việt](./vi.md) · [한국어](./ko.md) · [Italiano](./it.md) · [Nederlands](./nl.md) · [Türkçe](./tr.md) · [Polski](./pl.md)
 
 Beschreibe deinem Agenten das gewünschte Diagramm. Er wählt eine von [1.073 Vorlagen](https://svgdiagram.ai/de/templates), füllt sie mit deinen Inhalten und speichert das Ergebnis als SVG. Speichert der Dienst eine bearbeitbare Kopie, kann jeder mit dem Link diese Kopie 30 Tage lang im Browser anpassen. Die Nutzung ist auch für kommerzielle Zwecke kostenlos. Du brauchst weder ein Konto noch einen API-Schlüssel.
 
@@ -35,7 +35,7 @@ node -e "require('node:fs').writeFileSync('content.json', JSON.stringify(require
 node skills/svgdiagram/scripts/svgdiagram.mjs render swot-quadrant-letter-badges-bullets --language de --parameters content.json --out swot.svg
 ```
 
-Verwende für Suche, Vorlagendetails und Ausgabe denselben Wert für `--language`. Du kannst zwischen `de`, `en`, `zh-Hans`, `es`, `fr`, `pt-BR` und `ja` wählen. Die Sprache bestimmt Beispiele, feste Beschriftungen und Schriftzeichen. Eigene Texte bleiben erhalten. Wähle `ja` für japanische Texte, die nur aus Kanji bestehen.
+Verwende für Suche, Vorlagendetails und Ausgabe denselben Wert für `--language`. Du kannst zwischen `en`, `zh-Hans`, `de`, `es`, `fr`, `pt-BR`, `ja`, `id`, `zh-Hant`, `vi`, `ko`, `it`, `nl`, `tr` und `pl` wählen. Die Sprache bestimmt Beispiele, feste Beschriftungen und Schriftzeichen. Eigene Texte bleiben erhalten. Bei gemeinsamen Han-Schriftzeichen steht `zh-Hans` für vereinfachtes Chinesisch, `zh-Hant` für traditionelles Chinesisch, `ja` für Japanisch und `ko` für Koreanisch. Ohne Sprachangabe erkennt der Renderer Japanisch an Kana, Koreanisch an Hangul und traditionelles Chinesisch an Bopomofo. Bei reinen Han-Zeichen verwendet er die vereinfachten chinesischen Formen.
 
 In `design.json` enthält das Feld `example` bearbeitbare Beispieldaten in der gewünschten Sprache. In `guidance` stehen englische Schreibhinweise für den Agenten. Bearbeite die nach `content.json` kopierten Inhalte und halte dich an die Feldnamen und zulässigen Werte in `parameterSchema`.
 
